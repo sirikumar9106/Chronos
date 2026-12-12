@@ -16,3 +16,9 @@ build/
 # system files
 .DS_Store
 Thumbs.db
+.next/
+out/
+next-env.d.ts
+.next/
+out/
+next-env.d.ts
