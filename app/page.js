@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import Aurora from '../components/Aurora';
+import Bubbles from '../components/Bubbles';
 import Detail from '../components/Detail';
 import Dial from '../components/Dial';
 import DomainCard from '../components/DomainCard';
@@ -65,6 +66,7 @@ export default function Home() {
           <div className="cards">
             {DOMAINS.map((domain) => <DomainCard key={domain.id} domain={domain} onOpen={show} />)}
           </div>
+          <Bubbles />
         </div>
         <p className="sample">Showing sample data</p>
       </motion.main>
