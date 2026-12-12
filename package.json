@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "next build"
+    "build": "next build",
+    "test": "node lib/day.test.js"
   },
   "dependencies": {
     "motion": "^15.0.2",
