@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import Aurora from '../components/Aurora';
 import Bubbles from '../components/Bubbles';
@@ -13,6 +13,7 @@ import { drop, setMuted } from '../lib/sound';
 export default function Home() {
   const [open, setOpen] = useState(null);
   const [sound, setSound] = useState(true);
+  const opener = useRef(null);
 
   // Opening adds a history entry, so the phone's back gesture plays the closing animation.
   useEffect(() => {
@@ -26,8 +27,14 @@ export default function Home() {
     };
   }, []);
 
+  // Runs after the home screen stops being inert, so the card can take focus again.
+  useEffect(() => {
+    if (!open) opener.current?.focus({ preventScroll: true });
+  }, [open]);
+
   const show = (domain, origin) => {
     drop();
+    opener.current = document.activeElement;
     history.pushState({ detail: true }, '');
     setOpen({ domain, origin });
   };
