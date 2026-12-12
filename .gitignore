@@ -1,0 +1,18 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.keystore
+*.jks
+
+# dependencies and build output
+node_modules/
+dist/
+build/
+*.log
+
+# system files
+.DS_Store
+Thumbs.db
