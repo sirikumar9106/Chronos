@@ -2,7 +2,7 @@
 import { motion, useMotionValue, useSpring } from 'motion/react';
 import Art from './Art';
 
-export default function DomainCard({ domain, onOpen }) {
+export default function DomainCard({ domain, onOpen, focus }) {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const rotateX = useSpring(x, { stiffness: 220, damping: 16 });
@@ -31,6 +31,7 @@ export default function DomainCard({ domain, onOpen }) {
     <motion.button
       type="button"
       className="card"
+      data-focus={focus || undefined}
       style={{ rotateX, rotateY, transformPerspective: 800, '--hue': domain.color, '--deep': domain.glow }}
       whileHover={{ scale: 1.035 }}
       whileTap={{ scale: 0.96 }}

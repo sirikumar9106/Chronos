@@ -72,14 +72,21 @@ h2 { font-size: 1.05rem; font-weight: 500; }
 .card .art {
   position: absolute; top: 14%; left: 27%; width: 46%; max-width: 130px; translate: calc(var(--lx) * -7px) calc(var(--ly) * -7px);
   fill: none; stroke: color-mix(in srgb, var(--hue) 70%, #fff); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; overflow: visible;
-  filter: drop-shadow(0 0 3px var(--hue)) drop-shadow(0 0 12px var(--hue)) drop-shadow(0 16px 10px rgb(0 0 0 / .55)); animation: float 5s ease-in-out infinite; transition: scale .35s;
+  filter: drop-shadow(0 0 3px var(--hue)) drop-shadow(0 0 12px var(--hue)) drop-shadow(0 16px 10px rgb(0 0 0 / .55)); animation: float 5s ease-in-out infinite; transition: scale .35s, opacity .5s ease .8s;
 }
 .card:nth-child(even) .art { animation-delay: -2.5s; }
 .card:hover .art { scale: 1.14; }
+@keyframes appear { from { opacity: 0; } }
 @keyframes float { 50% { transform: translateY(-8px) rotate(5deg); } }
 .card-name { font-weight: 800; color: var(--hue); text-shadow: 0 2px 8px #07041c; }
 .card-value { font-family: var(--display), sans-serif; font-size: clamp(1.2rem, 5.5vw, 1.8rem); font-weight: 700; white-space: nowrap; text-shadow: 0 2px 10px #07041c; }
 .card-note { font-size: .82rem; color: var(--ink); text-shadow: 0 2px 8px #07041c; }
+/* Entering a card: everything else blurs out of focus and the card's label and icon fade, leaving its tunnel.
+   Coming back, they return while the page zooms out. */
+.home .top, .home .sample, .layout > :not(.cards), .cards > .card, .card > span:not(.hollow) { transition: opacity .5s ease .8s, filter .7s ease .75s; }
+.home[data-zoom] :is(.top, .sample, .layout > :not(.cards), .cards > .card:not([data-focus])) { opacity: 0; filter: blur(10px); transition-delay: 0s; }
+.home[data-zoom] .card[data-focus] > span:not(.hollow), .home[data-zoom] .card[data-focus] .art { opacity: 0; transition-delay: 0s; }
+.home[data-zoom] { will-change: transform; }
 .card .bar { width: 100%; height: 6px; margin-top: 12px; border-radius: 9px; background: rgb(5 2 30 / .6); overflow: hidden; }
 .bar span { display: block; height: 100%; background: var(--hue); box-shadow: 0 0 12px var(--hue); }
 
@@ -102,7 +109,7 @@ h2 { font-size: 1.05rem; font-weight: 500; }
   background: color-mix(in srgb, var(--deep) 12%, #08061a);
 }
 .room3d { position: fixed; inset: 0; }
-.room3d canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }
+.room3d canvas { animation: appear .5s ease both; display: block; width: 100%; height: 100%; touch-action: pan-y; }
 /* the layer over the room lets the pointer through to the 3D scene except on the controls */
 .detail-inner { position: relative; min-height: 100%; max-width: 1320px; margin: 0 auto; padding: max(20px, env(safe-area-inset-top)) 20px 48px; pointer-events: none; }
 .detail-inner .pill, .side { pointer-events: auto; }

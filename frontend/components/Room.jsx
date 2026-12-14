@@ -20,13 +20,16 @@ export default function Room({ domain, origin, shot, yaw }) {
   useEffect(() => {
     let stopped = false;
     let cleanup = () => {};
+    // Building the room blocks the page for a moment, so wait until the zoom has filled the screen with the card's tunnel.
+    const wait = new Promise((done) => setTimeout(done, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 950));
     Promise.all([
+      wait,
       import('three'),
       import('three/addons/environments/RoomEnvironment.js'),
       import('three/addons/geometries/RoundedBoxGeometry.js'),
       import('../lib/scenes/stage'),
       SUBJECTS[domain.id](),
-    ]).then(([THREE, env, rounded, stage, subject]) => {
+    ]).then(([, THREE, env, rounded, stage, subject]) => {
       if (stopped) return;
       try {
         cleanup = stage.start({

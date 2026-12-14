@@ -1,3 +1,2 @@
-// How far the home screen zooms into a card: the card ends at 80% of the screen.
-// The 3D room starts with its window at the same size, so the two meet without a jump.
+// How far the home screen zooms to fit a card to the screen (the card ends at 80% of it).
 export const zoomScale = (cardW, cardH, screenW, screenH) => Math.min(6, 0.8 * Math.min(screenW / cardW, screenH / cardH));

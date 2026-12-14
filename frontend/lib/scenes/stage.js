@@ -1,4 +1,3 @@
-import { zoomScale } from '../zoom';
 import { buildRoom } from './room';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -6,9 +5,9 @@ const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const smooth = (t) => t * t * (3 - 2 * t);
 const FRONT = 9; // z of the wall with the window
 const EYE = 1.5; // height of the window centre
-const ENTER = 2.1; // seconds to fly from the window to the subject
+const ENTER = 1.8; // seconds to fly from the window to the subject
 const EXIT = 0.78; // seconds to fly back out
-const DELAY = 450; // ms the window holds while the home screen fades away
+const DELAY = 120; // ms to let the room fade in before the camera moves
 
 // Runs one room: renderer, camera flight and the subject. Returns a cleanup function.
 export function start({ THREE, RoomEnvironment, build, host, domain, origin, live }) {
@@ -18,7 +17,7 @@ export function start({ THREE, RoomEnvironment, build, host, domain, origin, liv
   const UP = new V(0, 1, 0);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
@@ -78,8 +77,8 @@ export function start({ THREE, RoomEnvironment, build, host, domain, origin, liv
     camera.fov = camera.aspect < 1 ? 42 : 34;
     camera.updateProjectionMatrix();
     // Start where the window looks as big as the card did when the home screen zoomed into it.
-    const share = clamp((origin.height * zoomScale(origin.width, origin.height, w, h)) / h, 0.25, 0.95);
-    outside.set(0, EYE, FRONT + room.windowH / share / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))));
+    outside.set(0, EYE, FRONT + Math.min(room.windowH, (room.windowH * clamp(origin.width / origin.height, 0.55, 1.8)) / camera.aspect) / 1.15 / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))));
+    // Start close enough that the window is wider and taller than the screen: no frame pops in.
   };
 
   const pointer = { x: 0, y: 0, over: false, down: false, mouse: false };
@@ -139,10 +138,17 @@ export function start({ THREE, RoomEnvironment, build, host, domain, origin, liv
   document.documentElement.addEventListener('pointerleave', leave);
 
   let last = performance.now();
+  let lag = 0;
   let frame;
   const tick = (now) => {
     frame = requestAnimationFrame(tick);
     const dt = Math.min((now - last) / 1000, 0.05);
+    // On a machine that keeps missing frames, draw one pixel per screen pixel instead of 1.5.
+    lag = lag * 0.97 + (dt > 0.022 ? 0.03 : 0);
+    if (lag > 0.5 && renderer.getPixelRatio() > 1) {
+      renderer.setPixelRatio(1);
+      w = 0;
+    }
     last = now;
     const time = now / 1000;
     resize();

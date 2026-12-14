@@ -57,7 +57,7 @@ export default function Home() {
     setZoom({
       x: innerWidth / 2 - cx,
       y: innerHeight / 2 - cy,
-      scale: zoomScale(origin.width, origin.height, innerWidth, innerHeight),
+      scale: Math.min(14, zoomScale(origin.width, origin.height, innerWidth, innerHeight) * 2.4),
       origin: `${cx - box.left}px ${cy - box.top}px`,
     });
     history.pushState({ detail: true }, '');
@@ -75,13 +75,14 @@ export default function Home() {
       <motion.main
         ref={home}
         className="home"
+        data-zoom={open ? 'in' : undefined}
         inert={!!open}
         style={{ transformOrigin: zoom.origin }}
         initial={false}
         animate={
           open
-            ? { x: zoom.x, y: zoom.y, scale: zoom.scale, opacity: 0, transition: { duration: 0.75, ease: EASE, opacity: { duration: 0.3, delay: 0.38 } } }
-            : { x: 0, y: 0, scale: 1, opacity: 1, transition: { duration: 0.75, ease: EASE, delay: 0.72, opacity: { duration: 0.3, delay: 0.7 } } }
+            ? { x: zoom.x, y: zoom.y, scale: zoom.scale, opacity: 0, transition: { duration: 1.1, ease: EASE, opacity: { duration: 0.3, delay: 0.85 } } }
+            : { x: 0, y: 0, scale: 1, opacity: 1, transition: { duration: 1, ease: EASE, delay: 0.6, opacity: { duration: 0.25, delay: 0.6 } } }
         }
       >
         <header className="top">
@@ -103,7 +104,7 @@ export default function Home() {
         <div className="layout">
           <Dial onPick={show} />
           <div className="cards">
-            {DOMAINS.map((domain) => <DomainCard key={domain.id} domain={domain} onOpen={show} />)}
+            {DOMAINS.map((domain) => <DomainCard key={domain.id} domain={domain} onOpen={show} focus={open?.domain.id === domain.id} />)}
           </div>
           <Bubbles />
         </div>

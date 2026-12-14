@@ -8,7 +8,7 @@ const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 // Each room's statistic buttons turn over in their own way.
 const EFFECTS = { activity: 'flip', cardio: 'pop', gym: 'roll', calories: 'fill' };
 const TAPPABLE = ['gym', 'calories']; // rooms whose objects can be tapped for a close-up
-const ARRIVE = 1.55; // the panels wait for the camera to reach the subject
+const ARRIVE = 2.7; // the panels wait for the camera to reach the subject
 
 function Stat({ stat: [name, value, note], effect, index, on, onToggle }) {
   return (
@@ -67,8 +67,8 @@ export default function Detail({ domain, origin, onBack }) {
       aria-label={domain.name}
       style={{ '--hue': domain.color, '--deep': domain.glow }}
       initial={{ opacity: 0 }}
-      animate={{ opacity: 1, transition: { delay: 0.3, duration: 0.35 } }}
-      exit={{ opacity: 0, transition: { delay: 0.72, duration: 0.28 } }}
+      animate={{ opacity: 1, transition: { delay: 0.75, duration: 0.35 } }}
+      exit={{ opacity: 0, transition: { delay: 0.55, duration: 0.3 } }}
     >
       <Room domain={domain} origin={origin} shot={focus + 1} yaw={(turn - 6) * 0.07} />
       <div className="detail-inner">
