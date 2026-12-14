@@ -236,6 +236,7 @@ export function build(THREE, scene, { hue, room }) {
   const world = (x, y, z) => [x, top + y, z];
 
   return {
+    items: [bowl, carton, glass],
     shots: [
       orbit(world(0, 0.28, 0), 4.2, 0.28, 0.42),
       orbit(world(-0.03, 0.3, 0.05), 1.8, -0.7, 0.85), // protein: salmon and beans

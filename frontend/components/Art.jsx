@@ -12,7 +12,15 @@ const SHAPES = {
       <path d="M56 28 47 53M55 32l10 9 8-6M55 32l-10 6-8-5M47 53l13 12-2 18M47 53l-9 14-14 3" />
     </>
   ),
-  gym: <path d="M36 86a25 25 0 1 1 28 0zM39 51c-4-26 26-26 22 0M43 86h14" />,
+  gym: (
+    <g transform="rotate(-24 50 50)">
+      <rect x="20" y="31" width="11" height="38" rx="3" />
+      <rect x="69" y="31" width="11" height="38" rx="3" />
+      <rect x="11" y="38" width="9" height="24" rx="3" />
+      <rect x="80" y="38" width="9" height="24" rx="3" />
+      <path d="M31 50h38M40 46v8M47 46v8M53 46v8M60 46v8" />
+    </g>
+  ),
   calories: <path d="M14 50h72c-2 22-17 34-36 34S16 72 14 50zM39 89h22M38 39c-5-7 5-11 0-19M50 37c-5-7 5-11 0-19M62 39c-5-7 5-11 0-19" />,
 };
 

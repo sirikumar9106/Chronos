@@ -83,26 +83,59 @@ export function start({ THREE, RoomEnvironment, build, host, domain, origin, liv
   };
 
   const pointer = { x: 0, y: 0, over: false, down: false, mouse: false };
+  // Dragging turns the camera around the subject; a click on an item shows it off, a click elsewhere goes back.
+  const drag = { yaw: 0, pitch: 0, x: 0, y: 0, moved: 0 };
+  const items = subject.items ?? [];
+  const ray = new THREE.Raycaster();
+  const sphere = new THREE.Spherical();
+  let settled = false;
+  let showcase = null;
+  let shown = live.shot;
+  const picked = () => {
+    ray.setFromCamera(pointer, camera);
+    let o = ray.intersectObjects(items, true)[0]?.object;
+    while (o && !items.includes(o)) o = o.parent;
+    return o;
+  };
   const move = (e) => {
     const r = renderer.domElement.getBoundingClientRect();
     pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
     pointer.y = -((e.clientY - r.top) / r.height) * 2 + 1;
     pointer.over = e.target === renderer.domElement;
     pointer.mouse = e.pointerType === 'mouse';
+    if (pointer.down && settled) {
+      drag.moved += Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y);
+      drag.yaw -= (e.clientX - drag.x) * 0.006;
+      drag.pitch = clamp(drag.pitch + (e.clientY - drag.y) * 0.004, -0.6, 0.6);
+      drag.x = e.clientX;
+      drag.y = e.clientY;
+    }
+    if (pointer.over) renderer.domElement.style.cursor = pointer.down ? 'grabbing' : settled && items.length && picked() ? 'pointer' : 'grab';
   };
   const down = (e) => {
     move(e);
     pointer.down = pointer.over;
+    Object.assign(drag, { x: e.clientX, y: e.clientY, moved: 0 });
   };
   const up = () => {
+    if (pointer.down && settled && drag.moved < 6) {
+      const item = picked();
+      if (item) {
+        const box = new THREE.Box3().setFromObject(item);
+        const centre = box.getCenter(new V());
+        showcase = { centre, dist: box.getSize(new V()).length() * 1.7 + 0.5, az: Math.atan2(pos.x - centre.x, pos.z - centre.z), start: performance.now() };
+        drag.yaw = drag.pitch = 0;
+      } else if (showcase) showcase = null;
+    }
     pointer.down = false;
     if (!pointer.mouse) pointer.over = false;
   };
   const leave = () => (pointer.over = false);
+  const cancel = () => (pointer.down = pointer.over = false); // the page scrolled instead: not a click
   addEventListener('pointermove', move);
   addEventListener('pointerdown', down);
   addEventListener('pointerup', up);
-  addEventListener('pointercancel', up);
+  addEventListener('pointercancel', cancel);
   document.documentElement.addEventListener('pointerleave', leave);
 
   let last = performance.now();
@@ -158,9 +191,28 @@ export function start({ THREE, RoomEnvironment, build, host, domain, origin, liv
         tgt.copy(far).lerp(entry.target, smooth(clamp((e - 0.1) / 0.9)));
         lift = e;
       } else {
-        // Inside: glide to the shot for whatever the person is looking at.
-        shotPose(live.shot, want, wantT);
-        if (pointer.mouse && camera.aspect >= 1) {
+        // Inside: glide to the shot for whatever the person is looking at, turned by any drag.
+        settled = true;
+        if (live.shot !== shown) {
+          shown = live.shot;
+          showcase = null;
+          drag.yaw = drag.pitch = 0;
+        }
+        if (showcase) {
+          // Like an advert: a slow turn around the item, rising and dipping.
+          const s = (now - showcase.start) / 1000;
+          const az = showcase.az + s * 0.32 + drag.yaw;
+          const el = clamp(0.32 + 0.22 * Math.sin(s * 0.45) + drag.pitch, -0.05, 1.2);
+          wantT.copy(showcase.centre);
+          want.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(showcase.dist * (1 + 0.1 * Math.sin(s * 0.3))).add(wantT);
+        } else {
+          shotPose(live.shot, want, wantT);
+          sphere.setFromVector3(want.sub(wantT));
+          sphere.theta += drag.yaw;
+          sphere.phi = clamp(sphere.phi - drag.pitch, 0.15, 1.75);
+          want.setFromSpherical(sphere).add(wantT);
+        }
+        if (pointer.mouse && !pointer.down && camera.aspect >= 1) {
           const side = new V().subVectors(wantT, want).cross(UP).normalize();
           want.addScaledVector(side, pointer.x * 0.22).addScaledVector(UP, pointer.y * 0.12);
         }
@@ -188,7 +240,7 @@ export function start({ THREE, RoomEnvironment, build, host, domain, origin, liv
     removeEventListener('pointermove', move);
     removeEventListener('pointerdown', down);
     removeEventListener('pointerup', up);
-    removeEventListener('pointercancel', up);
+    removeEventListener('pointercancel', cancel);
     document.documentElement.removeEventListener('pointerleave', leave);
     scene.traverse((o) => {
       o.geometry?.dispose();

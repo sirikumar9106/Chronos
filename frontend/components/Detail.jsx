@@ -7,6 +7,7 @@ import Room from './Room';
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 // Each room's statistic buttons turn over in their own way.
 const EFFECTS = { activity: 'flip', cardio: 'pop', gym: 'roll', calories: 'fill' };
+const TAPPABLE = ['gym', 'calories']; // rooms whose objects can be tapped for a close-up
 const ARRIVE = 1.55; // the panels wait for the camera to reach the subject
 
 function Stat({ stat: [name, value, note], effect, index, on, onToggle }) {
@@ -103,7 +104,16 @@ export default function Detail({ domain, origin, onBack }) {
             {stats(0, half)}
           </Side>
 
-          <div className="centre" />
+          <div className="centre">
+            <motion.p
+              className="hint"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1, transition: { delay: ARRIVE + 0.6 } }}
+              exit={{ opacity: 0, transition: { duration: 0.2 } }}
+            >
+              {TAPPABLE.includes(domain.id) ? 'Drag to look around. Tap an item for a closer look, tap empty space to step back.' : 'Drag to look around.'}
+            </motion.p>
+          </div>
 
           <Side from={1} className="right">
             <section className="panel">
