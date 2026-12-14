@@ -5,10 +5,13 @@ export const DOMAINS = [
     value: '3h 12m', note: 'on screens today', progress: 0.64,
     week: [4.1, 5.3, 2.8, 6.0, 3.9, 4.4, 3.2], unit: 'h',
     ring: 'of your 5h screen limit',
-    tiles: [
+    stats: [
       ['Phone', '1h 05m', 'Mostly Instagram and YouTube'],
       ['Laptop', '2h 07m', 'Coding and browser'],
       ['Longest sitting', '48m', 'A short walk would break it up'],
+      ['Pickups', '37', 'About one every 25 minutes'],
+      ['First look', '7:12', 'Phone checked soon after waking'],
+      ['Focus time', '1h 40m', 'Longest stretch without switching'],
     ],
   },
   {
@@ -16,10 +19,13 @@ export const DOMAINS = [
     value: '2.4 km', note: 'run and walk', progress: 0.48,
     week: [3.1, 0, 5.2, 2.0, 4.6, 6.1, 2.4], unit: ' km',
     ring: 'of your 5 km goal',
-    tiles: [
-      ['Time', '22m', 'Moving time only'],
+    stats: [
+      ['Steps', '4,310', 'Goal is 8,000'],
+      ['Distance', '2.4 km', '2.6 km left to your goal'],
+      ['Calories', '168 kcal', 'Estimated from distance'],
+      ['Walking', '18m', 'Time spent walking'],
+      ['Running', '4m', 'Time spent running'],
       ['Pace', '9:10', 'Minutes per kilometre'],
-      ['Burned', '168 kcal', 'Estimated from distance'],
     ],
   },
   {
@@ -27,10 +33,13 @@ export const DOMAINS = [
     value: '9 sets', note: 'push day', progress: 0.6,
     week: [12, 0, 15, 14, 0, 16, 9], unit: ' sets',
     ring: 'of 15 planned sets',
-    tiles: [
+    stats: [
       ['Bench press', '4 × 8', '40 kg'],
       ['Shoulder press', '3 × 10', '14 kg each hand'],
       ['Triceps', '2 × 12', '3 sets still to go'],
+      ['Volume', '2,400 kg', 'Weight times reps today'],
+      ['Time', '52m', 'Including rest'],
+      ['Best lift', '45 kg', 'Bench press, last Saturday'],
     ],
   },
   {
@@ -38,10 +47,13 @@ export const DOMAINS = [
     value: '1,240', note: 'kcal eaten', progress: 0.56,
     week: [2100, 1950, 2400, 1800, 2250, 2600, 1240], unit: ' kcal',
     ring: 'of your 2,200 kcal budget',
-    tiles: [
+    stats: [
       ['Protein', '62 g', 'Goal is 110 g'],
       ['Carbs', '148 g', 'Goal is 260 g'],
       ['Fat', '41 g', 'Goal is 70 g'],
+      ['Water', '1.5 L', '1 L left to your goal'],
+      ['Breakfast', '430 kcal', 'Oats, milk and a banana'],
+      ['Lunch', '810 kcal', 'Rice, dal and vegetables'],
     ],
   },
 ];
