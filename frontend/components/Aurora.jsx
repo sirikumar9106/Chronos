@@ -20,8 +20,10 @@ void main() {
   gl_FragColor = vec4(col * (0.72 + 0.28 * uv.y), 1.0);
 }`;
 
-export default function Aurora() {
+export default function Aurora({ paused }) {
   const ref = useRef(null);
+  const hold = useRef(paused);
+  hold.current = paused;
 
   useEffect(() => {
     const canvas = ref.current;
@@ -59,6 +61,10 @@ export default function Aurora() {
         canvas.width = w;
         canvas.height = h;
         gl.viewport(0, 0, w, h);
+      }
+      if (hold.current && ms > 0) {
+        frame = requestAnimationFrame(draw);
+        return;
       }
       gl.uniform2f(size, w, h);
       gl.uniform1f(time, ms / 1000);

@@ -7,8 +7,10 @@ import Detail from '../components/Detail';
 import Dial from '../components/Dial';
 import DomainCard from '../components/DomainCard';
 import Logo from '../components/Logo';
+import { preloadRooms } from '../components/Room';
 import { DOMAINS } from '../lib/data';
 import { drop, setMuted } from '../lib/sound';
+import { zoomScale } from '../lib/zoom';
 
 const EASE = [0.65, 0, 0.35, 1];
 
@@ -18,6 +20,16 @@ export default function Home() {
   const home = useRef(null);
   const [sound, setSound] = useState(true);
   const opener = useRef(null);
+
+  useEffect(() => {
+    if (localStorage.getItem('chronos-sound') === 'off') {
+      setSound(false);
+      setMuted(true);
+    }
+    // Fetch the 3D code while the home screen is idle, so a room opens without waiting.
+    const timer = setTimeout(preloadRooms, 1200);
+    return () => clearTimeout(timer);
+  }, []);
 
   // Opening adds a history entry, so the phone's back gesture plays the closing animation.
   useEffect(() => {
@@ -45,7 +57,7 @@ export default function Home() {
     setZoom({
       x: innerWidth / 2 - cx,
       y: innerHeight / 2 - cy,
-      scale: Math.min(6, Math.max(innerWidth / origin.width, innerHeight / origin.height)),
+      scale: zoomScale(origin.width, origin.height, innerWidth, innerHeight),
       origin: `${cx - box.left}px ${cy - box.top}px`,
     });
     history.pushState({ detail: true }, '');
@@ -58,7 +70,7 @@ export default function Home() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <Aurora />
+      <Aurora paused={!!open} />
       <div className="viewport">
       <motion.main
         ref={home}
@@ -68,8 +80,8 @@ export default function Home() {
         initial={false}
         animate={
           open
-            ? { x: zoom.x, y: zoom.y, scale: zoom.scale, opacity: 0, transition: { duration: 0.85, ease: EASE, opacity: { duration: 0.35, delay: 0.45 } } }
-            : { x: 0, y: 0, scale: 1, opacity: 1, transition: { duration: 0.85, ease: EASE, opacity: { duration: 0.3 } } }
+            ? { x: zoom.x, y: zoom.y, scale: zoom.scale, opacity: 0, transition: { duration: 0.75, ease: EASE, opacity: { duration: 0.3, delay: 0.38 } } }
+            : { x: 0, y: 0, scale: 1, opacity: 1, transition: { duration: 0.75, ease: EASE, delay: 0.72, opacity: { duration: 0.3, delay: 0.7 } } }
         }
       >
         <header className="top">
@@ -81,6 +93,7 @@ export default function Home() {
             onClick={() => {
               setMuted(sound);
               setSound(!sound);
+              localStorage.setItem('chronos-sound', sound ? 'off' : 'on');
               if (!sound) drop();
             }}
           >
