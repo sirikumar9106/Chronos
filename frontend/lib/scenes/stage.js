@@ -17,7 +17,7 @@ export function start({ THREE, RoomEnvironment, build, host, domain, origin, liv
   const UP = new V(0, 1, 0);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
@@ -143,7 +143,7 @@ export function start({ THREE, RoomEnvironment, build, host, domain, origin, liv
   const tick = (now) => {
     frame = requestAnimationFrame(tick);
     const dt = Math.min((now - last) / 1000, 0.05);
-    // On a machine that keeps missing frames, draw one pixel per screen pixel instead of 1.5.
+    // Built for fast graphics cards; one that keeps missing frames drops to one pixel per screen pixel.
     lag = lag * 0.97 + (dt > 0.022 ? 0.03 : 0);
     if (lag > 0.5 && renderer.getPixelRatio() > 1) {
       renderer.setPixelRatio(1);

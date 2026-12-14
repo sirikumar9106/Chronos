@@ -101,7 +101,7 @@ export function buildRoom(THREE, scene, { hue, deep, aspect, front, eye }) {
   key.position.set(1.3, 5.3, 2.2);
   key.target.position.set(0, 0.6, 0);
   key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.mapSize.set(2048, 2048);
   key.shadow.bias = -0.0002;
   key.shadow.normalBias = 0.02;
   key.shadow.radius = 5;

@@ -27,7 +27,7 @@ export default function Aurora({ paused }) {
 
   useEffect(() => {
     const canvas = ref.current;
-    const gl = canvas.getContext('webgl');
+    const gl = canvas.getContext('webgl', { powerPreference: 'high-performance' });
     if (!gl) return; // the CSS gradient on body stays visible
 
     const program = gl.createProgram();
