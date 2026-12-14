@@ -57,7 +57,7 @@ export default function Home() {
     setZoom({
       x: innerWidth / 2 - cx,
       y: innerHeight / 2 - cy,
-      scale: Math.min(14, zoomScale(origin.width, origin.height, innerWidth, innerHeight) * 2.4),
+      scale: Math.min(7, zoomScale(origin.width, origin.height, innerWidth, innerHeight) * 1.7),
       origin: `${cx - box.left}px ${cy - box.top}px`,
     });
     history.pushState({ detail: true }, '');
@@ -81,7 +81,7 @@ export default function Home() {
         initial={false}
         animate={
           open
-            ? { x: zoom.x, y: zoom.y, scale: zoom.scale, opacity: 0, transition: { duration: 1.1, ease: EASE, opacity: { duration: 0.3, delay: 0.85 } } }
+            ? { x: zoom.x, y: zoom.y, scale: zoom.scale, opacity: 0, transition: { duration: 0.95, ease: EASE, opacity: { duration: 0.3, delay: 0.65 } } }
             : { x: 0, y: 0, scale: 1, opacity: 1, transition: { duration: 1, ease: EASE, delay: 0.6, opacity: { duration: 0.25, delay: 0.6 } } }
         }
       >

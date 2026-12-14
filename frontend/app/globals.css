@@ -83,10 +83,10 @@ h2 { font-size: 1.05rem; font-weight: 500; }
 .card-note { font-size: .82rem; color: var(--ink); text-shadow: 0 2px 8px #07041c; }
 /* Entering a card: everything else blurs out of focus and the card's label and icon fade, leaving its tunnel.
    Coming back, they return while the page zooms out. */
-.home .top, .home .sample, .layout > :not(.cards), .cards > .card, .card > span:not(.hollow) { transition: opacity .5s ease .8s, filter .7s ease .75s; }
-.home[data-zoom] :is(.top, .sample, .layout > :not(.cards), .cards > .card:not([data-focus])) { opacity: 0; filter: blur(10px); transition-delay: 0s; }
+.home .top, .home .sample, .layout > :not(.cards), .cards > .card, .card > span:not(.hollow) { transition: opacity .45s ease .75s, scale .6s ease .7s; }
+.home[data-zoom] :is(.top, .sample, .layout > :not(.cards), .cards > .card:not([data-focus])) { opacity: 0; scale: .92; transition-delay: 0s; }
 .home[data-zoom] .card[data-focus] > span:not(.hollow), .home[data-zoom] .card[data-focus] .art { opacity: 0; transition-delay: 0s; }
-.home[data-zoom] { will-change: transform; }
+.home { will-change: transform, opacity; }
 .card .bar { width: 100%; height: 6px; margin-top: 12px; border-radius: 9px; background: rgb(5 2 30 / .6); overflow: hidden; }
 .bar span { display: block; height: 100%; background: var(--hue); box-shadow: 0 0 12px var(--hue); }
 

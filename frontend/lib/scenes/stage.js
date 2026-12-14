@@ -7,7 +7,7 @@ const FRONT = 9; // z of the wall with the window
 const EYE = 1.5; // height of the window centre
 const ENTER = 1.8; // seconds to fly from the window to the subject
 const EXIT = 0.78; // seconds to fly back out
-const DELAY = 120; // ms to let the room fade in before the camera moves
+const DELAY = 400; // ms: the first frames compile shaders and stall, so the camera waits them out
 
 // Runs one room: renderer, camera flight and the subject. Returns a cleanup function.
 export function start({ THREE, RoomEnvironment, build, host, domain, origin, live }) {

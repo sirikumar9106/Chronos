@@ -67,7 +67,7 @@ export default function Detail({ domain, origin, onBack }) {
       aria-label={domain.name}
       style={{ '--hue': domain.color, '--deep': domain.glow }}
       initial={{ opacity: 0 }}
-      animate={{ opacity: 1, transition: { delay: 0.75, duration: 0.35 } }}
+      animate={{ opacity: 1, transition: { delay: 0.65, duration: 0.3 } }}
       exit={{ opacity: 0, transition: { delay: 0.55, duration: 0.3 } }}
     >
       <Room domain={domain} origin={origin} shot={focus + 1} yaw={(turn - 6) * 0.07} />

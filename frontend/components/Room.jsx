@@ -21,7 +21,7 @@ export default function Room({ domain, origin, shot, yaw }) {
     let stopped = false;
     let cleanup = () => {};
     // Building the room blocks the page for a moment, so wait until the zoom has filled the screen with the card's tunnel.
-    const wait = new Promise((done) => setTimeout(done, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 950));
+    const wait = new Promise((done) => setTimeout(done, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1150));
     Promise.all([
       wait,
       import('three'),
