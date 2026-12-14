@@ -1,4 +1,5 @@
 import { nextApp } from '../apps';
+import { COLS, ROWS, snakeGame } from '../snake';
 import { castShadows, fitUV, font, orbit, roundedRect, shadowBlob } from './shapes';
 
 const W = 540; // screen canvas, same shape as the 3D screen
@@ -283,92 +284,79 @@ const APPS = {
     },
   },
   game: {
-    name: 'Neon Run',
-    colours: ['#8a3cff', '#ff3cac'],
+    name: 'Snake',
+    colours: ['#3ddc84', '#0f8a4a'],
     glyph(g, s) {
       g.beginPath();
-      g.arc(-s * 0.04, -s * 0.06, s * 0.12, 0, Math.PI * 2);
-      g.fill();
-      rr(g, -s * 0.26, s * 0.14, s * 0.52, s * 0.06, s * 0.03);
+      g.moveTo(-s * 0.24, s * 0.16);
+      g.lineTo(-s * 0.24, -s * 0.02);
+      g.lineTo(s * 0.04, -s * 0.02);
+      g.lineTo(s * 0.04, -s * 0.16);
+      g.stroke();
+      g.beginPath();
+      g.arc(s * 0.2, -s * 0.16, s * 0.05, 0, Math.PI * 2);
       g.fill();
     },
     paint(g, t) {
-      const horizon = 620;
-      const sky = g.createLinearGradient(0, 0, 0, horizon);
-      sky.addColorStop(0, '#120634');
-      sky.addColorStop(1, '#ff3cac');
-      g.fillStyle = sky;
-      g.fillRect(0, 0, W, horizon);
-      // A striped sun behind the hills.
-      const sun = g.createLinearGradient(0, horizon - 300, 0, horizon);
-      sun.addColorStop(0, '#ffe66d');
-      sun.addColorStop(1, '#ff6b9d');
-      g.fillStyle = sun;
+      // The game advances 9 moves a second; it stops steering near the end so the snake crashes.
+      if (!snake.game || t < snake.time) Object.assign(snake, { game: snakeGame(), steps: 0 });
+      snake.time = t;
+      while (snake.steps < Math.floor(t * 9)) snake.game.step(snake.steps++ < 26);
+      const { body, fruit, score, dead } = snake.game;
+      g.fillStyle = '#07110b';
+      g.fillRect(0, 0, W, H);
+      const C = 30;
+      const ox = (W - COLS * C) / 2;
+      const oy = 250;
+      g.fillStyle = '#0d1f14';
+      for (let x = 0; x < COLS; x++) for (let y = 0; y < ROWS; y++) if ((x + y) % 2) g.fillRect(ox + x * C, oy + y * C, C, C);
+      g.strokeStyle = '#3ddc84';
+      g.lineWidth = 3;
+      g.strokeRect(ox - 2, oy - 2, COLS * C + 4, ROWS * C + 4);
+      // Fruit: an apple with a leaf.
+      g.fillStyle = '#ff4d4d';
       g.beginPath();
-      g.arc(W / 2, horizon - 60, 170, Math.PI, 0);
+      g.arc(ox + fruit[0] * C + C / 2, oy + fruit[1] * C + C / 2 + 2, C * 0.36, 0, Math.PI * 2);
       g.fill();
-      g.fillStyle = '#4b1a7a';
-      for (let i = 0; i < 6; i++) g.fillRect(0, horizon - 150 + i * 22, W, 4 + i * 1.5);
-      g.fillStyle = '#1a0838';
+      g.fillStyle = '#7ee08a';
       g.beginPath();
-      g.moveTo(0, horizon);
-      for (let i = 0; i <= 10; i++) g.lineTo((W * i) / 10, horizon - 30 - rand(i, 15) * 70);
-      g.lineTo(W, horizon);
+      g.ellipse(ox + fruit[0] * C + C * 0.62, oy + fruit[1] * C + 5, 6, 3, -0.6, 0, Math.PI * 2);
       g.fill();
-      g.fillStyle = '#0c0322';
-      g.fillRect(0, horizon, W, H - horizon);
-      // Floor grid rushing towards the player.
-      g.strokeStyle = '#21d4fd';
-      g.lineWidth = 2;
-      g.globalAlpha = 0.8;
-      for (let i = -8; i <= 8; i++) {
+      const blink = dead && Math.floor(t * 6) % 2;
+      body.forEach(([x, y], i) => {
+        g.fillStyle = blink ? '#ff4d4d' : i ? `hsl(146 ${70 - Math.min(i, 20)}% ${55 - Math.min(i, 20)}%)` : '#b6ffcf';
+        rr(g, ox + x * C + 2, oy + y * C + 2, C - 4, C - 4, 8);
+        g.fill();
+      });
+      g.fillStyle = '#07110b';
+      const [hx, hy] = body[0];
+      for (const e of [-1, 1]) {
         g.beginPath();
-        g.moveTo(W / 2 + i * 20, horizon);
-        g.lineTo(W / 2 + i * 160, H);
-        g.stroke();
+        g.arc(ox + hx * C + C / 2 + e * 6, oy + hy * C + C / 2 - 3, 3, 0, Math.PI * 2);
+        g.fill();
       }
-      for (let i = 0; i < 12; i++) {
-        const k = ((i + (t * 1.6) % 1) / 12) ** 2.2;
-        const y = horizon + k * (H - horizon);
-        g.globalAlpha = 0.25 + k * 0.7;
-        g.beginPath();
-        g.moveTo(0, y);
-        g.lineTo(W, y);
-        g.stroke();
-      }
-      g.globalAlpha = 1;
-      // The runner: a glowing ball hopping over blocks.
-      const ground = 900;
-      const speed = 260;
-      const gap = 430;
-      const travel = t * speed;
-      g.shadowColor = '#21d4fd';
-      g.shadowBlur = 24;
-      g.strokeStyle = '#21d4fd';
-      g.lineWidth = 5;
-      for (let i = Math.floor(travel / gap); i < travel / gap + 3; i++) {
-        const x = i * gap + 520 - travel;
-        rr(g, x, ground - 70, 54, 70, 8);
-        g.stroke();
-      }
-      const ballX = 140;
-      const next = Math.ceil((travel + ballX - 520 - 27) / gap) * gap + 520 + 27 - travel;
-      const jump = clamp(1 - Math.abs(next - ballX) / 150);
-      const y = ground - 36 - Math.sin(jump * Math.PI * 0.5) * 150;
       g.fillStyle = '#fff';
-      g.shadowColor = '#ff3cac';
-      g.beginPath();
-      g.arc(ballX, y, 32, 0, Math.PI * 2);
-      g.fill();
-      g.shadowBlur = 0;
-      g.fillStyle = '#fff';
-      g.font = font('800 64px', '--display');
+      g.font = font('800 40px', '--display');
+      g.fillText('Snake', 30, 180);
+      g.textAlign = 'right';
+      g.fillStyle = '#3ddc84';
+      g.fillText(String(score), W - 30, 180);
       g.textAlign = 'center';
-      g.fillText(String(Math.floor(t * 37)).padStart(4, '0'), W / 2, 170);
+      if (dead) {
+        g.fillStyle = 'rgba(7,17,11,0.7)';
+        g.fillRect(ox, oy + ROWS * C * 0.4, COLS * C, 120);
+        g.fillStyle = '#fff';
+        g.font = font('800 48px', '--display');
+        g.fillText('Game over', W / 2, oy + ROWS * C * 0.4 + 76);
+      }
       g.textAlign = 'left';
+      g.fillStyle = '#3ddc84';
+      bar(g, 30, H - 200, 160, 14, 0.5);
     },
   },
 };
+
+const snake = {};
 
 function feed(t) {
   // Flicks every 1.15 s, each coasting to a stop, like a thumb working down a feed.

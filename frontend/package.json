@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "test": "node lib/day.test.js && node lib/gait.test.js && node lib/apps.test.js"
+    "test": "node lib/day.test.js && node lib/gait.test.js && node lib/apps.test.js && node lib/snake.test.js"
   },
   "dependencies": {
     "motion": "^15.0.2",
