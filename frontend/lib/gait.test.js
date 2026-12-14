@@ -5,7 +5,7 @@ let lowest = Infinity;
 let highest = -Infinity;
 for (let phase = 0; phase < Math.PI * 2; phase += 0.05) {
   const parts = pose(phase);
-  assert.equal(parts.length, 19);
+  assert.equal(parts.length, 23);
   for (const { a, b, r0, r1 } of parts) {
     for (const v of [...a, ...b, r0, r1]) assert.ok(Number.isFinite(v), `bad value at ${phase}`);
     lowest = Math.min(lowest, a[1] - r0, b[1] - r1);
