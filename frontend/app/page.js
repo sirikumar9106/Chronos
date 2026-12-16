@@ -105,7 +105,7 @@ export default function Home() {
         <div className="layout">
           <Dial onPick={show} hot={hot} paused={!!open} />
           <div className="cards">
-            {DOMAINS.map((domain) => <DomainCard key={domain.id} domain={domain} onOpen={show} focus={open?.domain.id === domain.id} />)}
+            {DOMAINS.map((domain) => <DomainCard key={domain.id} domain={domain} onOpen={show} focus={open?.domain.id === domain.id} hot={hot} />)}
           </div>
           <Bubbles />
         </div>

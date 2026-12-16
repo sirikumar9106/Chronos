@@ -2,7 +2,7 @@
 import { motion, useMotionValue, useSpring } from 'motion/react';
 import Art from './Art';
 
-export default function DomainCard({ domain, onOpen, focus }) {
+export default function DomainCard({ domain, onOpen, focus, hot }) {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const rotateX = useSpring(x, { stiffness: 220, damping: 16 });
@@ -25,6 +25,7 @@ export default function DomainCard({ domain, onOpen, focus }) {
     x.set(0);
     y.set(0);
     look(e.currentTarget, 0, 0);
+    if (e.type === 'pointerleave') hot.current = null;
   };
 
   return (
@@ -35,6 +36,9 @@ export default function DomainCard({ domain, onOpen, focus }) {
       style={{ rotateX, rotateY, transformPerspective: 800, '--hue': domain.color, '--deep': domain.glow }}
       whileHover={{ scale: 1.035 }}
       whileTap={{ scale: 0.96 }}
+      onPointerEnter={() => { hot.current = domain.id; }}
+      onFocus={() => { hot.current = domain.id; }}
+      onBlur={() => { hot.current = null; }}
       onPointerMove={tilt}
       onPointerDown={tilt}
       onPointerLeave={rest}
