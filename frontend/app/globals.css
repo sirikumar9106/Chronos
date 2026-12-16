@@ -17,7 +17,7 @@ h2 { font-size: 1.05rem; font-weight: 500; }
 
 .aurora { position: fixed; inset: 0; width: 100%; height: 100lvh; z-index: -1; }
 
-.home { max-width: 1160px; margin: 0 auto; padding: max(20px, env(safe-area-inset-top)) 20px max(32px, env(safe-area-inset-bottom)); }
+.home { max-width: 1160px; margin: 0 auto; padding: max(20px, env(safe-area-inset-top)) 20px max(16px, env(safe-area-inset-bottom)); }
 .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
 .logo { display: flex; align-items: center; gap: 10px; }
 .wordmark { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; }
@@ -101,7 +101,7 @@ h2 { font-size: 1.05rem; font-weight: 500; }
   box-shadow: inset -6px -10px 22px color-mix(in srgb, var(--hue) 55%, transparent), 0 16px 26px -10px rgb(5 2 30 / .7);
   border: 1px solid rgb(255 255 255 / .3);
 }
-.sample { margin-top: 24px; text-align: center; font-size: .78rem; color: var(--muted); }
+.sample { margin-top: 8px; text-align: center; font-size: .78rem; color: var(--muted); }
 
 .viewport { overflow: clip; min-height: 100dvh; }
 .detail {
