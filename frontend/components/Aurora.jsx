@@ -17,7 +17,10 @@ void main() {
   col = mix(col, vec3(0.30, 0.17, 0.78), a * a * 0.85);
   col = mix(col, vec3(0.05, 0.55, 0.62), pow(b, 3.0) * 0.6);
   col = mix(col, vec3(0.80, 0.22, 0.47), pow(c * (1.0 - a), 2.0) * 0.55);
-  gl_FragColor = vec4(col * (0.72 + 0.28 * uv.y), 1.0);
+  // Night at the edges, so the crown in the middle is the brightest thing on the page.
+  vec2 d = (uv - vec2(0.5, 0.6)) * vec2(1.5, 1.9);
+  col = mix(vec3(0.022, 0.016, 0.07), col, 0.1 + 0.5 * exp(-dot(d, d)));
+  gl_FragColor = vec4(col, 1.0);
 }`;
 
 export default function Aurora({ paused }) {
