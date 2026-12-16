@@ -37,7 +37,7 @@ h2 { font-size: 1.05rem; font-weight: 500; }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
 
 /* the crown of light: a canvas of dots, with tilted clickable arcs lying exactly on its ring */
-.dial { position: relative; width: min(100%, 690px); aspect-ratio: 1 / .74; justify-self: center; align-self: center; }
+.dial { position: relative; container-type: inline-size; width: min(100%, 690px); aspect-ratio: 1 / .74; justify-self: center; align-self: center; }
 .dial svg, .crown { position: absolute; left: 50%; top: 60%; translate: -50% -50%; aspect-ratio: 1; }
 .dial svg { width: 100%; overflow: visible; }
 .crown { width: 150%; pointer-events: none; }
@@ -47,7 +47,7 @@ h2 { font-size: 1.05rem; font-weight: 500; }
 .crown[data-off] + svg .block { opacity: 1; }
 .hour { fill: var(--muted); font-size: 12px; font-weight: 700; text-anchor: middle; }
 .dial-center { position: absolute; inset: 0 0 auto; top: 57%; translate: 0 -50%; text-align: center; pointer-events: none; }
-.dial-center strong { display: block; font-size: clamp(1.7rem, 8.4vw, 3.1rem); line-height: 1.1; font-weight: 700; letter-spacing: -.03em; text-shadow: 0 2px 24px #07041c, 0 0 60px #07041c; }
+.dial-center strong { display: block; font-size: clamp(1.5rem, 8cqw, 3.1rem); line-height: 1.1; font-weight: 700; letter-spacing: -.03em; text-shadow: 0 2px 24px #07041c, 0 0 60px #07041c; }
 .dial-center span { color: var(--muted); text-shadow: 0 1px 10px #07041c; }
 
 .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
