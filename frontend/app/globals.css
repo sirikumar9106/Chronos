@@ -17,7 +17,7 @@ h2 { font-size: 1.05rem; font-weight: 500; }
 
 .aurora { position: fixed; inset: 0; width: 100%; height: 100lvh; z-index: -1; }
 
-.home { max-width: 1160px; margin: 0 auto; padding: max(20px, env(safe-area-inset-top)) 20px max(16px, env(safe-area-inset-bottom)); }
+.home { max-width: 1460px; margin: 0 auto; padding: max(20px, env(safe-area-inset-top)) 20px max(16px, env(safe-area-inset-bottom)); }
 .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
 .logo { display: flex; align-items: center; gap: 10px; }
 .wordmark { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; }
@@ -85,7 +85,7 @@ h2 { font-size: 1.05rem; font-weight: 500; }
 .card-note { font-size: .82rem; color: var(--ink); text-shadow: 0 2px 8px #07041c; }
 /* Entering a card: everything else blurs out of focus and the card's label and icon fade, leaving its tunnel.
    Coming back, they return while the page zooms out. */
-.home .top, .home .sample, .layout > :not(.cards), .cards > .card, .card > span:not(.hollow) { transition: opacity .45s ease .75s, scale .6s ease .7s; }
+.home .top, .home .sample, .layout > :not(.cards), .cards > .card, .card > span:not(.hollow) { transition: opacity .45s ease .75s, scale .6s ease .7s, rotate .8s ease; }
 .home[data-zoom] :is(.top, .sample, .layout > :not(.cards), .cards > .card:not([data-focus])) { opacity: 0; scale: .92; transition-delay: 0s; }
 .home[data-zoom] .card[data-focus] > span:not(.hollow), .home[data-zoom] .card[data-focus] .art { opacity: 0; transition-delay: 0s; }
 .home { will-change: transform, opacity; }
@@ -176,7 +176,13 @@ h2 { font-size: 1.05rem; font-weight: 500; }
   .side.right { transform: rotateY(-5deg); }
 }
 @media (min-width: 880px) {
-  .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 44px; }
+  /* the cards stand either side of the crown, turned towards it */
+  .layout { grid-template-columns: minmax(200px, 1fr) minmax(0, 2.1fr) minmax(200px, 1fr); gap: 20px 24px; perspective: 1900px; padding: 0 14px; }
+  .dial { grid-area: 1 / 2 / 3 / 3; }
+  .cards { display: contents; }
+  .cards > .card:nth-child(odd) { grid-column: 1; rotate: y 16deg; }
+  .cards > .card:nth-child(even) { grid-column: 3; rotate: y -16deg; }
+  .home[data-zoom] .card[data-focus] { rotate: y 0deg; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::after { animation: none !important; transition: none !important; }
