@@ -36,17 +36,19 @@ h2 { font-size: 1.05rem; font-weight: 500; }
 
 .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
 
-.dial { position: relative; width: min(100%, 390px); justify-self: center; align-self: center; }
-.dial svg { display: block; width: 100%; filter: drop-shadow(0 18px 30px rgb(5 2 30 / .55)); overflow: visible; }
-.track { fill: rgb(16 10 48 / .55); stroke: rgb(255 255 255 / .12); stroke-width: 24; }
-.passed { fill: none; stroke: rgb(255 255 255 / .28); stroke-width: 24; stroke-linecap: round; }
-.block { fill: none; cursor: pointer; }
-.now { fill: #fff; filter: drop-shadow(0 0 8px #fff); animation: pulse 2s ease-in-out infinite; }
-@keyframes pulse { 50% { opacity: .45; } }
-.hour { fill: var(--muted); font-size: 11px; text-anchor: middle; }
-.dial-center { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; }
-.dial-center strong { font-size: clamp(1.4rem, 6.5vw, 1.9rem); font-weight: 700; }
-.dial-center span { color: var(--muted); }
+/* the crown of light: a canvas of dots, with tilted clickable arcs lying exactly on its ring */
+.dial { position: relative; width: min(100%, 690px); aspect-ratio: 1 / .74; justify-self: center; align-self: center; }
+.dial svg, .crown { position: absolute; left: 50%; top: 60%; translate: -50% -50%; aspect-ratio: 1; }
+.dial svg { width: 100%; overflow: visible; }
+.crown { width: 150%; pointer-events: none; }
+.track { fill: rgb(8 5 28 / .35); stroke: rgb(170 150 255 / .1); stroke-width: 24; pointer-events: none; }
+.block { fill: none; stroke-width: 30; opacity: 0; cursor: pointer; transition: opacity .3s; }
+.block:hover, .block:focus-visible { opacity: .35; }
+.crown[data-off] + svg .block { opacity: 1; }
+.hour { fill: var(--muted); font-size: 12px; font-weight: 700; text-anchor: middle; }
+.dial-center { position: absolute; inset: 0 0 auto; top: 57%; translate: 0 -50%; text-align: center; pointer-events: none; }
+.dial-center strong { display: block; font-size: clamp(1.7rem, 8.4vw, 3.1rem); line-height: 1.1; font-weight: 700; letter-spacing: -.03em; text-shadow: 0 2px 24px #07041c, 0 0 60px #07041c; }
+.dial-center span { color: var(--muted); text-shadow: 0 1px 10px #07041c; }
 
 .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 /* each card is a window frame with a hollow room behind it */

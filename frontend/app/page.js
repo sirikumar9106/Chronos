@@ -18,6 +18,7 @@ export default function Home() {
   const [open, setOpen] = useState(null);
   const [zoom, setZoom] = useState({ x: 0, y: 0, scale: 1, origin: '50% 50%' }); // kept after closing, to zoom back out
   const home = useRef(null);
+  const hot = useRef(null); // id of the tracker under the pointer: its hours flare up in the crown
   const [sound, setSound] = useState(true);
   const opener = useRef(null);
 
@@ -102,7 +103,7 @@ export default function Home() {
           </button>
         </header>
         <div className="layout">
-          <Dial onPick={show} />
+          <Dial onPick={show} hot={hot} paused={!!open} />
           <div className="cards">
             {DOMAINS.map((domain) => <DomainCard key={domain.id} domain={domain} onOpen={show} focus={open?.domain.id === domain.id} />)}
           </div>
