@@ -1,18 +1,14 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { BLOCKS, DOMAINS } from '../lib/data';
 import { dayLeft } from '../lib/day';
-import Crown, { DISTANCE, TILT } from './Crown';
+import Logo, { OPENING } from './Logo';
 
-const R = 108;
-const xy = (hour, radius) => {
-  const a = (hour / 24) * 2 * Math.PI - Math.PI / 2;
-  return [+(130 + radius * Math.cos(a)).toFixed(2), +(130 + radius * Math.sin(a)).toFixed(2)];
-};
-const arc = (from, to) => `M${xy(from, R)}A${R} ${R} 0 ${to - from > 12 ? 1 : 0} 1 ${xy(to, R)}`;
-
-export default function Dial({ onPick, hot, paused }) {
-  const svg = useRef(null);
+// The broken clock and the time left today.
+// While the app is `booting`, the opening logo stands where the clock will appear.
+export default function Dial({ paused, booting, take }) {
+  const host = useRef(null);
+  const live = useRef({});
+  Object.assign(live.current, { paused, booting });
   const [now, setNow] = useState(null); // set after mount: the build has no real clock
 
   useEffect(() => {
@@ -21,42 +17,39 @@ export default function Dial({ onPick, hot, paused }) {
     return () => clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    let stopped = false;
+    let cleanup = () => {};
+    Promise.all([
+      import('three'),
+      import('three/addons/environments/RoomEnvironment.js'),
+      import('three/addons/utils/BufferGeometryUtils.js'),
+      import('../lib/scenes/clockship'),
+      new Promise((done) => setTimeout(done, (OPENING + 0.6) * 1000)), // building blocks the page, so let the logo land first
+    ]).then(([THREE, { RoomEnvironment }, { mergeGeometries }, { start }]) => {
+      if (stopped) return;
+      try {
+        cleanup = start({ THREE, RoomEnvironment, mergeGeometries, host: host.current, live: live.current });
+      } catch (error) {
+        console.error(error); // no WebGL: the time left is still shown as text
+      }
+    });
+    return () => {
+      stopped = true;
+      cleanup();
+    };
+  }, []);
+
   const left = now && dayLeft(now);
 
   return (
     <div className="dial">
-      <Crown now={left?.fraction} paused={paused} hot={hot} svg={svg} />
-      <svg ref={svg} style={{ transform: `perspective(${DISTANCE * 560}px) rotateX(${TILT}deg)` }} viewBox="0 0 260 260" role="group" aria-label="Your day as a 24 hour ring">
-        <circle cx="130" cy="130" r={R} className="track" />
-        {BLOCKS.map((block) => {
-          const domain = DOMAINS.find((d) => d.id === block.id);
-          const open = (e) => onPick(domain, e.currentTarget.getBoundingClientRect());
-          return (
-            <path
-              key={block.id}
-              d={arc(block.from, block.to)}
-              className="block"
-              stroke={domain.color}
-              role="button"
-              tabIndex={0}
-              aria-label={`Open ${domain.name}`}
-              onPointerEnter={() => { hot.current = block.id; }}
-              onPointerLeave={() => { hot.current = null; }}
-              onFocus={() => { hot.current = block.id; }}
-              onBlur={() => { hot.current = null; }}
-              onClick={open}
-              onKeyDown={(e) => e.key === 'Enter' && open(e)}
-            />
-          );
-        })}
-        {[0, 6, 12, 18].map((h) => (
-          <text key={h} x={xy(h, 80)[0]} y={xy(h, 80)[1] + 5} className="hour">{h}</text>
-        ))}
-      </svg>
-      <div className="dial-center">
-        <strong>{left ? `${left.hours}h ${String(left.minutes).padStart(2, '0')}m` : ''}</strong>
+      {booting && <Logo big key={take} />}
+      <div ref={host} className="ship" aria-hidden="true" />
+      <p className="left">
+        <strong>{left ? `${left.hours}h ${String(left.minutes).padStart(2, '0')}m` : '\u00a0'}</strong>
         <span>left today</span>
-      </div>
+      </p>
     </div>
   );
 }
