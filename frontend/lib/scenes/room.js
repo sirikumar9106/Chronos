@@ -1,10 +1,46 @@
+import { random } from '../wreck';
 import { canvasTexture, lathe, roundedRect, softDot } from './shapes';
+
+// The sky of the home page as a picture: drifting gas in its teal, rose, slate and amber, with the room's own colour strongest.
+function nebula(THREE, deep) {
+  const night = '#04070a';
+  const colors = [deep, '#184c4d', night, deep, '#43222d', night, '#1d2a49', '#184c4d', night, '#4a3220'];
+  let seed = 0;
+  const any = () => random(++seed); // the same sky every time
+  return canvasTexture(THREE, 1024, 512, (g) => {
+    g.fillStyle = '#04070a';
+    g.fillRect(0, 0, 1024, 512);
+    // each cloud is a trail of soft puffs that wanders off in its own direction
+    for (let c = 0; c < 40; c++) {
+      let [x, y, way] = [any() * 1024, any() * 512, any() * 6.3];
+      for (let i = 0; i < 26; i++) {
+        const r = 40 + any() * 100;
+        const puff = g.createRadialGradient(x, y, 0, x, y, r);
+        puff.addColorStop(0, `${colors[c % colors.length]}30`);
+        puff.addColorStop(1, `${colors[c % colors.length]}00`);
+        g.fillStyle = puff;
+        g.fillRect(x - r, y - r, r * 2, r * 2);
+        way += (any() - 0.5) * 0.9;
+        x += Math.cos(way) * 24;
+        y += Math.sin(way) * 12;
+      }
+    }
+    // shrinking and enlarging smooths away the fine grid that browsers leave in faint gradients
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(g.canvas, 0, 0, 128, 64);
+    g.drawImage(g.canvas, 0.5, 0.5, 127, 63, 0, 0, 1024, 512);
+    for (let i = 0; i < 260; i++) {
+      g.fillStyle = `rgba(255,244,226,${0.15 + 0.7 * any() ** 3})`;
+      g.fillRect(any() * 1024, any() * 512, 1.3, 1.3);
+    }
+  });
+}
 
 // A dark showroom: the front wall has the card's window in it, the subject sits under a spotlight.
 export function buildRoom(THREE, scene, { hue, deep, aspect, front, eye }) {
   const accent = new THREE.Color(hue);
   const tint = new THREE.Color(deep);
-  const base = new THREE.Color('#08061a');
+  const base = new THREE.Color('#05080b');
   const shade = (amount) => base.clone().lerp(tint, amount);
   const haze = shade(0.05);
   scene.background = haze;
@@ -18,8 +54,9 @@ export function buildRoom(THREE, scene, { hue, deep, aspect, front, eye }) {
   const windowH = 2.3;
   const windowW = windowH * aspect;
 
-  const wallMat = new THREE.MeshStandardMaterial({ color: shade(0.07), roughness: 0.94, envMapIntensity: 0.1 });
-  const floorMat = new THREE.MeshStandardMaterial({ color: shade(0.05), roughness: 0.5, metalness: 0.2, envMapIntensity: 0.03 });
+  const sky = nebula(THREE, deep);
+  const wallMat = new THREE.MeshStandardMaterial({ color: shade(0.07), roughness: 0.94, envMapIntensity: 0.1, emissive: '#ffffff', emissiveMap: sky, emissiveIntensity: 0.75, dithering: true });
+  const floorMat = new THREE.MeshStandardMaterial({ color: shade(0.05), roughness: 0.5, metalness: 0.2, envMapIntensity: 0.03, emissive: '#ffffff', emissiveMap: sky, emissiveIntensity: 0.35, dithering: true });
   const plane = (w, h, mat, x, y, z, rx = 0, ry = 0) => {
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
     mesh.position.set(x, y, z);

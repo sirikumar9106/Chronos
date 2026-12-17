@@ -1,15 +1,15 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
-import Aurora from '../components/Aurora';
 import Bubbles from '../components/Bubbles';
 import Detail from '../components/Detail';
 import Dial from '../components/Dial';
 import DomainCard from '../components/DomainCard';
-import Logo from '../components/Logo';
+import Galaxy from '../components/Galaxy';
+import Logo, { OPENING } from '../components/Logo';
 import { preloadRooms } from '../components/Room';
 import { DOMAINS } from '../lib/data';
-import { drop, setMuted } from '../lib/sound';
+import { drop, setMuted, wake } from '../lib/sound';
 import { zoomScale } from '../lib/zoom';
 
 const EASE = [0.65, 0, 0.35, 1];
@@ -18,9 +18,14 @@ export default function Home() {
   const [open, setOpen] = useState(null);
   const [zoom, setZoom] = useState({ x: 0, y: 0, scale: 1, origin: '50% 50%' }); // kept after closing, to zoom back out
   const home = useRef(null);
-  const hot = useRef(null); // id of the tracker under the pointer: its hours flare up in the crown
   const [sound, setSound] = useState(true);
+  const [booting, setBooting] = useState(true); // the logo is on screen alone
+  const [take, setTake] = useState(0);
   const opener = useRef(null);
+  const replay = () => {
+    setTake((n) => n + 1);
+    setBooting(true);
+  };
 
   useEffect(() => {
     if (localStorage.getItem('chronos-sound') === 'off') {
@@ -28,9 +33,26 @@ export default function Home() {
       setMuted(true);
     }
     // Fetch the 3D code while the home screen is idle, so a room opens without waiting.
-    const timer = setTimeout(preloadRooms, 1200);
+    const timer = setTimeout(preloadRooms, 6000);
     return () => clearTimeout(timer);
   }, []);
+
+  // The clock fades in by itself once it has been built, so the opening never waits for it. A tap or key skips it,
+  // but if the browser had muted it until then, that first tap plays it again with its sound.
+  useEffect(() => {
+    if (!booting) return;
+    const done = () => setBooting(false);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
+    const touch = () => (wake() ? replay() : done());
+    const end = setTimeout(done, OPENING * 1000);
+    addEventListener('pointerup', touch);
+    addEventListener('keydown', touch);
+    return () => {
+      clearTimeout(end);
+      removeEventListener('pointerup', touch);
+      removeEventListener('keydown', touch);
+    };
+  }, [booting, take]);
 
   // Opening adds a history entry, so the phone's back gesture plays the closing animation.
   useEffect(() => {
@@ -71,13 +93,14 @@ export default function Home() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <Aurora paused={!!open} />
+      <Galaxy paused={!!open} />
       <div className="viewport">
       <motion.main
         ref={home}
         className="home"
         data-zoom={open ? 'in' : undefined}
-        inert={!!open}
+        data-booting={booting || undefined}
+        inert={!!open || booting}
         style={{ transformOrigin: zoom.origin }}
         initial={false}
         animate={
@@ -87,7 +110,7 @@ export default function Home() {
         }
       >
         <header className="top">
-          <Logo />
+          {booting ? <span /> : <button className="logo-again" aria-label="Chronos, play the opening again" onClick={replay}><Logo /></button>}
           <button
             type="button"
             className="pill"
@@ -103,9 +126,9 @@ export default function Home() {
           </button>
         </header>
         <div className="layout">
-          <Dial onPick={show} hot={hot} paused={!!open} />
+          <Dial paused={!!open} booting={booting} take={take} />
           <div className="cards">
-            {DOMAINS.map((domain) => <DomainCard key={domain.id} domain={domain} onOpen={show} focus={open?.domain.id === domain.id} hot={hot} />)}
+            {DOMAINS.map((domain) => <DomainCard key={domain.id} domain={domain} onOpen={show} focus={open?.domain.id === domain.id} />)}
           </div>
           <Bubbles />
         </div>
